@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Promedios</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.6s ease;
+        }
+
+        body.fondo-aprobado {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        body.fondo-desaprobado {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            transition: background 0.6s ease;
+        }
+
+        body.fondo-aprobado .header {
+            background: linear-gradient(135deg, #0d7377 0%, #2a9d8f 100%);
+        }
+
+        body.fondo-desaprobado .header {
+            background: linear-gradient(135deg, #c42a2a 0%, #e63946 100%);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-calcular {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        body.fondo-aprobado .btn-calcular {
+            background: linear-gradient(135deg, #0d7377 0%, #2a9d8f 100%);
+        }
+
+        body.fondo-desaprobado .btn-calcular {
+            background: linear-gradient(135deg, #c42a2a 0%, #e63946 100%);
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-limpiar {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-limpiar:hover {
+            background: #d0d0d0;
+        }
+
+        .resultado {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .resultado h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .promedio {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .estado {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .aprobado {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .aprobado .resultado {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+            border: 2px solid #38ef7d;
+        }
+
+        .desaprobado {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .desaprobado .resultado {
+            background: linear-gradient(135deg, rgba(235, 51, 73, 0.1) 0%, rgba(244, 92, 67, 0.1) 100%);
+            border: 2px solid #eb3349;
+        }
+
+        .detalles {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .detalles span {
+            display: inline-block;
+            margin: 5px 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1>📚 Luis Chorres Cruz</h1>
+            <p>Sistema de Cálculo de Promedios Académicos</p>
+        </div>
+
+        <div class="content">
+            <div class="input-group">
+                <label for="nota1">🔹 Primera Nota</label>
+                <input type="number" id="nota1" min="0" max="20" step="0.1" placeholder="Ingrese nota (0-20)">
+            </div>
+
+            <div class="input-group">
+                <label for="nota2">🔹 Segunda Nota</label>
+                <input type="number" id="nota2" min="0" max="20" step="0.1" placeholder="Ingrese nota (0-20)">
+            </div>
+
+            <div class="input-group">
+                <label for="nota3">🔹 Tercera Nota</label>
+                <input type="number" id="nota3" min="0" max="20" step="0.1" placeholder="Ingrese nota (0-20)">
+            </div>
+
+            <div class="input-group">
+                <label for="nota4">🔹 Cuarta Nota</label>
+                <input type="number" id="nota4" min="0" max="20" step="0.1" placeholder="Ingrese nota (0-20)">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-calcular" onclick="calcularPromedio()">🧮 Calcular</button>
+                <button class="btn-limpiar" onclick="limpiarFormulario()">🔄 Limpiar</button>
+            </div>
+
+            <div id="resultado" class="resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        function calcularPromedio() {
+            const nota1 = parseFloat(document.getElementById('nota1').value);
+            const nota2 = parseFloat(document.getElementById('nota2').value);
+            const nota3 = parseFloat(document.getElementById('nota3').value);
+            const nota4 = parseFloat(document.getElementById('nota4').value);
+
+            if (isNaN(nota1) || isNaN(nota2) || isNaN(nota3) || isNaN(nota4)) {
+                alert('⚠️ Por favor, complete todas las notas antes de calcular');
+                return;
+            }
+
+            if (nota1 < 0 || nota1 > 20 || nota2 < 0 || nota2 > 20 || 
+                nota3 < 0 || nota3 > 20 || nota4 < 0 || nota4 > 20) {
+                alert('⚠️ Todas las notas deben estar entre 0 y 20');
+                return;
+            }
+
+            const promedio = (nota1 + nota2 + nota3 + nota4) / 4;
+            const promedioFinal = promedio.toFixed(2);
+
+            const notaMayor = Math.max(nota1, nota2, nota3, nota4);
+            const notaMenor = Math.min(nota1, nota2, nota3, nota4);
+
+            let estado, claseEstado, mensaje;
+            if (promedio >= 13) {
+                estado = '✅ APROBADO';
+                claseEstado = 'aprobado';
+                mensaje = '🎉 ¡Felicitaciones!';
+                document.body.className = 'fondo-aprobado';
+            } else {
+                estado = '❌ DESAPROBADO';
+                claseEstado = 'desaprobado';
+                mensaje = '💪 ¡Ponle más esfuerzo!';
+                document.body.className = 'fondo-desaprobado';
+            }
+
+            const divResultado = document.getElementById('resultado');
+            divResultado.className = 'resultado show ' + claseEstado;
+            divResultado.innerHTML = `
+                <h3>${mensaje}</h3>
+                <h3>📊 Resultados del Bimestre</h3>
+                <div class="promedio">${promedioFinal}</div>
+                <div class="estado">${estado}</div>
+                <div class="detalles">
+                    <span>📈 Mayor: ${notaMayor.toFixed(2)}</span>
+                    <span>📉 Menor: ${notaMenor.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('nota1').value = '';
+            document.getElementById('nota2').value = '';
+            document.getElementById('nota3').value = '';
+            document.getElementById('nota4').value = '';
+            
+            const divResultado = document.getElementById('resultado');
+            divResultado.className = 'resultado';
+            divResultado.innerHTML = '';
+            
+            document.body.className = '';
+        }
+
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    calcularPromedio();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
